@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+GiwhVBcUM+hrvcKPdEHzmZ8pTpykCligcV+7YVDMH0='; style-src 'unsafe-inline'; img-src blob: data:; media-src blob:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>디자인 미리보기</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#122541;background:#f5f8fd;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif}
+main{position:fixed;inset:0;display:grid;justify-items:center;align-content:center;text-align:center;padding:2rem}
+svg{color:#2651c3;width:38px;height:38px;stroke:currentColor;stroke-width:1.55;fill:none;stroke-linejoin:round;stroke-linecap:round}
+h1{font-size:clamp(21px,3vw,26px);margin:24px 0 10px;letter-spacing:-.04em;line-height:1.35}
+p{font-size:15px;letter-spacing:-.02em;color:#506481;line-height:1.7;margin:0;word-break:keep-all}
+button{margin-top:24px;font:inherit;border-radius:30px;background:#1c47bd;border:none;padding:12px 28px;color:white;cursor:pointer}
+iframe{display:block;border:0;position:fixed;inset:0;width:100%;height:100%;background:white}
+#load{position:relative;height:3px;margin:22px 0 0;width:min(210px,60vw);background:#dfe8fb;overflow:hidden}
+#load:before{content:"";display:block;width:50%;height:100%;background:#2853bf;animation:progress 1.6s ease-in-out infinite alternate}
+@keyframes progress{from{transform:translateX(0)}to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){#load:before{animation:none}}
+[hidden]{display:none!important}
+</style>
+<script src="viewer.js" defer></script>
+</head>
+<body>
+<main aria-live="polite">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>
+<h1>공유 링크가 필요해요</h1>
+<p>전달받은 링크를 끝까지 복사해 열어 주세요.</p>
+<div id="load" hidden></div>
+<button type="button" hidden>다시 열기</button>
+<noscript>미리보기에는 자바스크립트가 필요합니다.</noscript>
+</main>
+<iframe title="디자인 미리보기" allow="autoplay" referrerpolicy="no-referrer" hidden></iframe>
+</body>
+</html>
