@@ -27,7 +27,7 @@ async function openPreview(token, initial = 'd') {
   const key = await crypto.subtle.importKey('raw', Uint8Array.from(raw, c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt'])
 
   async function load(name) {
-    const response = await fetch(name, { credentials: 'omit', redirect: 'error' })
+    const response = await fetch(name + (name === 'preview.bin' || name === 'e.bin' ? '?v=2' : ''), { credentials: 'omit', redirect: 'error' })
     if (!response.ok) throw new Error('Unavailable')
     const encrypted = await response.arrayBuffer()
     return crypto.subtle.decrypt({
@@ -38,11 +38,28 @@ async function openPreview(token, initial = 'd') {
   }
 
   const template = decoder.decode(await load('preview.bin'))
-  const resources = ['a', 'b', 'c', 'd', 'e', 'f']
-  const order = [initial, ...resources.filter(id => id !== initial)]
+  const resources = ['a', 'b', 'c', 'f']
+  const order = resources.includes(initial) ? [initial, ...resources.filter(id => id !== initial)] : resources
+  const requested = new Set()
+  async function send(id) {
+    if (requested.has(id)) return
+    requested.add(id)
+    try {
+      const bytes = await load(id + '.bin')
+      frame.contentWindow.postMessage({id, bytes}, location.origin, [bytes])
+    } catch (error) {
+      requested.delete(id)
+      throw error
+    }
+  }
   const loaded = new Promise(resolve => { frame.onload = resolve })
   window.addEventListener('message', event => {
     if (event.origin !== location.origin || event.source !== frame.contentWindow) return
+    const movie = event.data?.movie
+    if (movie === 'd' || movie === 'e') {
+      send(movie).catch(() => { /* Fall back to the embedded poster. */ })
+      return
+    }
     const id = event.data?.variant
     if (typeof id !== 'string' || !/^[a-e]$/.test(id)) return
     history.replaceState(null, '', '#' + token + (id === 'd' ? '' : '.' + id))
@@ -56,10 +73,9 @@ async function openPreview(token, initial = 'd') {
     progress.hidden = true
     frame.focus()
   }
-  if (initial === 'd') display()
+  if (initial === 'd' || initial === 'e') display()
   await Promise.all(order.map(async id => {
-    const bytes = await load(id + '.bin')
-    frame.contentWindow.postMessage({ id, bytes }, location.origin, [bytes])
+    await send(id)
     if (id === initial) display()
   }))
 }
